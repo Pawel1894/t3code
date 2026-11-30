@@ -1,0 +1,225 @@
+<!doctype html>
+<!-- PROTOTYPE, throwaway. Four layouts for the Usage > Limits screen with many accounts of one provider.
+     Mock data mirrors a real 11-account Claude setup. "In use" = signed in on an environment;
+     "Next up" = the hub account with the most headroom (heuristic, no such server signal exists yet). -->
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Usage Limits Prototype</title>
+<style>
+  :root {
+    --bg: #000; --card: #0a0a0a; --border: #1f1f1f; --muted: #1a1a1a; --fg: #ededed; --mfg: #8a8a8a;
+    --accent: #d97757; --ok: #4ade80; --warn: #f59e0b; --bad: #ef4444; --blue: #60a5fa;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 14px/1.4 ui-sans-serif, system-ui, -apple-system, sans-serif; }
+  .shell { max-width: 1180px; margin: 0 auto; padding: 16px 16px 96px; }
+  .top { display: flex; align-items: center; gap: 8px; color: var(--mfg); padding: 8px 0 24px; border-bottom: 1px solid var(--border); margin-bottom: 24px; }
+  .top b { color: var(--fg); font-weight: 500; }
+  .tabs { margin-left: auto; display: flex; gap: 2px; background: var(--muted); border-radius: 8px; padding: 2px; }
+  .tabs span { padding: 4px 10px; border-radius: 6px; }
+  .tabs .on { background: #2a2a2a; color: var(--fg); }
+  h2 { font-size: 14px; font-weight: 500; display: flex; align-items: center; gap: 8px; margin: 0 0 12px; }
+  .mfg { color: var(--mfg); } .xs { font-size: 12px; } .num { font-variant-numeric: tabular-nums; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; }
+  .bar { position: relative; height: 6px; border-radius: 99px; background: var(--muted); overflow: hidden; }
+  .bar > i { position: absolute; inset: 0 auto 0 0; border-radius: 99px; background: var(--accent); }
+  .bar.low > i { background: var(--bad); } .bar.mid > i { background: var(--warn); }
+  .tick { position: absolute; top: -2px; bottom: -2px; width: 2px; background: var(--fg); border-radius: 2px; }
+  .barwrap { position: relative; }
+  .pill { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; padding: 2px 8px; border-radius: 99px; border: 1px solid var(--border); white-space: nowrap; }
+  .pill::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+  .s-use { color: var(--ok); border-color: #14532d; background: #052e16; }
+  .s-next { color: var(--blue); border-color: #1e3a8a; background: #0b1a33; }
+  .s-ready { color: var(--mfg); }
+  .s-limited { color: var(--warn); border-color: #78350f; background: #2a1606; }
+  .av { width: 26px; height: 26px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 600; flex-shrink: 0; }
+  .chip { font-size: 11px; padding: 1px 6px; border-radius: 4px; background: var(--muted); color: var(--mfg); white-space: nowrap; }
+  .kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 20px; }
+  .kpi { padding: 12px 14px; }
+  .kpi .big { font-size: 26px; font-weight: 600; }
+  .dim { opacity: .45; }
+  /* switcher */
+  .switch { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 4px; background: #fff; color: #000; border-radius: 99px; padding: 4px; box-shadow: 0 6px 24px rgba(0,0,0,.6); z-index: 9; font-size: 13px; }
+  .switch button { border: 0; background: #eee; border-radius: 99px; width: 30px; height: 30px; cursor: pointer; font-size: 15px; }
+  .switch span { padding: 0 12px; font-weight: 600; white-space: nowrap; }
+  /* A: table */
+  table { width: 100%; border-collapse: collapse; }
+  th { text-align: left; font-weight: 500; font-size: 12px; color: var(--mfg); padding: 10px 12px; border-bottom: 1px solid var(--border); }
+  td { padding: 10px 12px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+  tr.use td:first-child { box-shadow: inset 2px 0 0 var(--ok); }
+  tr.group td { color: var(--mfg); font-size: 11px; text-transform: uppercase; letter-spacing: .06em; padding-top: 16px; }
+  .wcell { min-width: 140px; }
+  .wcell .row { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 4px; }
+  /* B: lanes */
+  .lanes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; align-items: start; }
+  .lane h3 { font-size: 12px; font-weight: 500; color: var(--mfg); margin: 0 0 8px; display: flex; gap: 6px; }
+  .acard { padding: 12px; margin-bottom: 10px; }
+  .acard .head { display: flex; gap: 10px; align-items: center; margin-bottom: 10px; }
+  .wl { display: grid; grid-template-columns: 92px 1fr 36px; gap: 8px; align-items: center; font-size: 12px; margin-top: 6px; }
+  .back { font-size: 22px; font-weight: 600; color: var(--warn); }
+  /* C: ranked */
+  .wcard { padding: 16px; margin-bottom: 14px; display: grid; grid-template-columns: 170px 1fr; gap: 24px; }
+  .rank { display: grid; grid-template-columns: 200px 1fr 46px 90px; gap: 10px; align-items: center; font-size: 12px; padding: 3px 0; }
+  .rank.use { background: linear-gradient(90deg, #052e16, transparent 60%); border-radius: 6px; }
+  .more { font-size: 12px; color: var(--mfg); cursor: pointer; margin-top: 6px; background: none; border: 0; padding: 0; }
+  /* D: master-detail */
+  .md { display: grid; grid-template-columns: 320px 1fr; gap: 16px; }
+  .list button { all: unset; display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: center; width: 100%; box-sizing: border-box; padding: 10px 12px; border-bottom: 1px solid var(--border); cursor: pointer; }
+  .list button.sel { background: #151515; }
+  .spark { display: flex; gap: 2px; margin-top: 4px; }
+  .spark i { height: 4px; flex: 1; border-radius: 2px; background: var(--muted); position: relative; overflow: hidden; }
+  .spark i b { position: absolute; inset: 0 auto 0 0; background: var(--accent); }
+  .detail { padding: 20px; }
+  .dw { display: grid; grid-template-columns: 140px 1fr 160px; gap: 14px; align-items: center; padding: 12px 0; border-top: 1px solid var(--border); }
+  @media (max-width: 860px) {
+    .lanes, .md, .kpis, .wcard { grid-template-columns: 1fr; }
+    .rank { grid-template-columns: 130px 1fr 40px; } .rank .rs { display: none; }
+    .tblwrap { overflow-x: auto; }
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+  <div class="top">Usage <span>/</span> <b>All environments</b> <span>/</span> <b>Claude Code</b>
+    <div class="tabs"><span>Cost</span><span>Tokens</span><span class="on">Limits</span></div></div>
+  <div id="root"></div>
+</div>
+<div class="switch"><button id="prev" aria-label="Previous variant">‹</button><span id="label"></span><button id="next" aria-label="Next variant">›</button></div>
+<script>
+const WINDOWS = [
+  { id: "session", label: "Session" },
+  { id: "weekly", label: "Weekly" },
+  { id: "fable", label: "Weekly · Fable" },
+];
+// left = % remaining, reset = minutes until reset, pace = % of window time left (pace tick)
+const w = (left, reset, pace) => ({ left, reset, pace });
+const ACCOUNTS = [
+  { name: "Work Max", email: "work@company.dev", plan: "Max 20x", where: ["This Mac"], hub: null,
+    w: { session: w(78, 160, 54), weekly: w(46, 5900, 58), fable: w(89, 5900, 58) } },
+  { name: "Personal Max", email: "me@personal.dev", plan: "Max 5x", where: ["Linux box"], hub: null,
+    w: { session: w(96, 250, 83), weekly: w(89, 8400, 83), fable: w(100, 8400, 83) } },
+  { name: "Team seat", email: "seat-3@company.dev", plan: "Max 5x", where: [], hub: "CLIProxy",
+    w: { session: w(98, 270, 90), weekly: w(96, 9200, 91), fable: w(97, 9200, 91) } },
+  { name: "Old Pro", email: "old@personal.dev", plan: "Pro", where: [], hub: "CLIProxy",
+    w: { session: w(2, 48, 16), weekly: w(38, 2900, 29), fable: w(89, 2900, 29) } },
+  { name: "Spare A", email: "spare-a@mail.dev", plan: "Pro", where: [], hub: "CLIProxy",
+    w: { session: w(1, 65, 22), weekly: w(36, 3100, 31), fable: w(81, 3100, 31) } },
+  { name: "Spare B", email: "spare-b@mail.dev", plan: "Pro", where: [], hub: "CLIProxy",
+    w: { session: w(0, 90, 30), weekly: w(35, 3500, 35), fable: w(89, 3500, 35) } },
+  ...["C", "D", "E", "F", "G"].map((s, i) => ({
+    name: `Spare ${s}`, email: `spare-${s.toLowerCase()}@mail.dev`, plan: "Pro", where: [], hub: "CLIProxy",
+    w: { session: w(100, null, null), weekly: w(100, 9800, 97), fable: w([92, 93, 68, 91, 71][i], 6000, 60) },
+  })),
+];
+
+const hue = (s) => [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) | 0, 0) % 360;
+const initials = (a) => a.name.split(" ").map((p) => p[0]).join("").slice(0, 2).toUpperCase();
+const av = (a) => `<span class="av" style="background:oklch(.82 .09 ${Math.abs(hue(a.email))});color:oklch(.3 .1 ${Math.abs(hue(a.email))})">${initials(a)}</span>`;
+const fmt = (m) => m == null ? "not started" : m < 60 ? `${m}m` : m < 1440 ? `${Math.floor(m / 60)}h ${m % 60}m` : `${Math.round(m / 1440)}d`;
+const cls = (left) => (left <= 10 ? "low" : left <= 30 ? "mid" : "");
+const bar = (x) => `<div class="barwrap"><div class="bar ${cls(x.left)}"><i style="width:${x.left}%"></i></div>${x.pace != null ? `<span class="tick" style="left:${x.pace}%"></span>` : ""}</div>`;
+
+// Status: limited if session or weekly is basically empty; in use if signed in on an environment.
+const limitedBy = (a) => ["session", "weekly"].find((k) => a.w[k].left <= 5);
+const status = (a) => (limitedBy(a) ? "limited" : a.where.length ? "use" : "ready");
+const nextUp = ACCOUNTS.filter((a) => status(a) === "ready").sort((x, y) => y.w.session.left + y.w.weekly.left - (x.w.session.left + x.w.weekly.left))[0];
+const pill = (a) => {
+  const s = status(a);
+  if (s === "use") return `<span class="pill s-use">In use · ${a.where.join(", ")}</span>`;
+  if (s === "limited") return `<span class="pill s-limited">Limited · back in ${fmt(a.w[limitedBy(a)].reset)}</span>`;
+  if (a === nextUp) return `<span class="pill s-next">Next up via ${a.hub}</span>`;
+  return `<span class="pill s-ready">Ready${a.hub ? ` · ${a.hub}` : ""}</span>`;
+};
+const ORDER = { use: 0, ready: 1, limited: 2 };
+const sorted = () => [...ACCOUNTS].sort((x, y) => ORDER[status(x)] - ORDER[status(y)] || (x === nextUp ? -1 : y === nextUp ? 1 : 0) || y.w.session.left - x.w.session.left);
+const pooled = (id) => Math.round(ACCOUNTS.reduce((s, a) => s + a.w[id].left, 0) / ACCOUNTS.length);
+const counts = () => ACCOUNTS.reduce((c, a) => ((c[status(a)] = (c[status(a)] || 0) + 1), c), {});
+const header = () => `<h2><span style="color:var(--accent)">✳</span> Claude <span class="mfg xs">· ${ACCOUNTS.length} accounts · ${counts().use} in use · ${counts().ready} ready · ${counts().limited} limited</span></h2>`;
+const kpis = () => `<div class="kpis">${WINDOWS.map((x) => `<div class="card kpi"><div class="xs mfg">${x.label} · pooled</div><span class="big num">${pooled(x.id)}%</span> <span class="mfg">left</span></div>`).join("")}</div>`;
+
+const VARIANTS = [
+  { name: "Accounts table", render: () => {
+    const rows = sorted();
+    let last = null;
+    const body = rows.map((a) => {
+      const s = status(a);
+      const group = s !== last ? `<tr class="group"><td colspan="6">${{ use: "In use now", ready: "Ready", limited: "Limited" }[s]}</td></tr>` : "";
+      last = s;
+      return `${group}<tr class="${s === "use" ? "use" : ""} ${s === "limited" ? "dim" : ""}">
+        <td><div style="display:flex;gap:10px;align-items:center">${av(a)}<div><div>${a.name} <span class="chip">${a.plan}</span></div><div class="xs mfg">${a.email}</div></div></div></td>
+        <td>${pill(a)}</td>
+        ${WINDOWS.map((x) => `<td class="wcell"><div class="row"><b class="num">${a.w[x.id].left}%</b><span class="mfg num">${fmt(a.w[x.id].reset)}</span></div>${bar(a.w[x.id])}</td>`).join("")}
+      </tr>`;
+    }).join("");
+    return header() + kpis() + `<div class="card tblwrap"><table><thead><tr><th>Account</th><th>Status</th>${WINDOWS.map((x) => `<th>${x.label}</th>`).join("")}</tr></thead><tbody>${body}</tbody></table></div>`;
+  } },
+  { name: "Status lanes", render: () => {
+    const lane = (title, s, list) => `<div class="lane"><h3>${title} <span class="num">${list.length}</span></h3>${list.map((a) => `
+      <div class="card acard ${s === "limited" ? "" : ""}" style="${a === nextUp ? "border-color:#1e3a8a" : s === "use" ? "border-color:#14532d" : ""}">
+        <div class="head">${av(a)}<div style="min-width:0;flex:1"><div>${a.name} <span class="chip">${a.plan}</span></div><div class="xs mfg">${a.where.length ? "Signed in on " + a.where.join(", ") : "via " + a.hub}</div></div>
+        ${s === "limited" ? `<div style="text-align:right"><div class="back num">${fmt(a.w[limitedBy(a)].reset)}</div><div class="xs mfg">until ${limitedBy(a)} resets</div></div>` : a === nextUp ? `<span class="pill s-next">Next up</span>` : ""}</div>
+        ${WINDOWS.map((x) => `<div class="wl"><span class="mfg">${x.label}</span>${bar(a.w[x.id])}<span class="num" style="text-align:right">${a.w[x.id].left}%</span></div>`).join("")}
+      </div>`).join("")}</div>`;
+    const by = (s) => sorted().filter((a) => status(a) === s);
+    return header() + kpis() + `<div class="lanes">${lane("In use now", "use", by("use"))}${lane("Ready to route", "ready", by("ready"))}${lane("Cooling down", "limited", by("limited").sort((x, y) => x.w[limitedBy(x)].reset - y.w[limitedBy(y)].reset))}</div>`;
+  } },
+  { name: "All accounts grid", render: () => {
+    const limited = ACCOUNTS.filter(limitedBy);
+    const list = [...ACCOUNTS].sort((x, y) => !!limitedBy(x) - !!limitedBy(y)
+      || (limitedBy(x) ? x.w[limitedBy(x)].reset - y.w[limitedBy(y)].reset : y.w.session.left - x.w.session.left));
+    return `<h2><span style="color:var(--accent)">✳</span> Claude <span class="mfg xs">· ${ACCOUNTS.length} accounts connected · ${limited.length} limited</span></h2>` + kpis()
+      + `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px">${list.map((a) => `
+      <div class="card acard" style="margin:0">
+        <div class="head">${av(a)}<div style="min-width:0;flex:1"><div>${a.name} <span class="chip">${a.plan}</span></div><div class="xs mfg">${a.email} · ${a.where.length ? a.where.join(", ") : "via " + a.hub}</div></div>
+        ${limitedBy(a) ? `<div style="text-align:right"><div class="back num" style="font-size:18px">${fmt(a.w[limitedBy(a)].reset)}</div><div class="xs mfg">until ${limitedBy(a)} resets</div></div>` : ""}</div>
+        ${WINDOWS.map((x) => `<div class="wl"><span class="mfg">${x.label}</span>${bar(a.w[x.id])}<span class="num" style="text-align:right">${a.w[x.id].left}%</span></div>`).join("")}
+      </div>`).join("")}</div>`;
+  } },
+  { name: "Per-window ranked bars", render: () => header() + WINDOWS.map((x) => {
+    const list = [...ACCOUNTS].sort((p, q) => (status(q) === "use") - (status(p) === "use") || q.w[x.id].left - p.w[x.id].left);
+    const shown = expanded[x.id] ? list : list.slice(0, 6);
+    return `<div class="card wcard"><div><div>${x.label}</div><div><span class="big num" style="font-size:30px;font-weight:600">${pooled(x.id)}%</span> <span class="mfg">left pooled</span></div>
+      <div class="xs mfg">${list.filter((a) => a.w[x.id].left <= 5).length} of ${list.length} accounts empty</div></div>
+      <div>${shown.map((a) => `<div class="rank ${status(a) === "use" ? "use" : ""} ${a.w[x.id].left <= 5 ? "dim" : ""}">
+        <span style="display:flex;gap:8px;align-items:center;min-width:0">${av(a)}<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${a.name}</span>${status(a) === "use" ? `<span class="pill s-use">${a.where[0]}</span>` : a === nextUp ? `<span class="pill s-next">next</span>` : ""}</span>
+        ${bar(a.w[x.id])}<b class="num" style="text-align:right">${a.w[x.id].left}%</b><span class="mfg num rs" style="text-align:right">↻ ${fmt(a.w[x.id].reset)}</span></div>`).join("")}
+      ${list.length > 6 ? `<button class="more" data-toggle="${x.id}">${expanded[x.id] ? "Show less" : `Show ${list.length - 6} more`}</button>` : ""}</div></div>`;
+  }).join("") },
+  { name: "Account list + detail", render: () => {
+    const list = sorted();
+    const a = list.find((x) => x.email === selected) ?? list[0];
+    return header() + `<div class="md"><div class="card list">${list.map((x) => `<button data-sel="${x.email}" class="${x === a ? "sel" : ""} ${status(x) === "limited" ? "dim" : ""}">${av(x)}
+        <div style="min-width:0"><div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${x.name}</div><div class="spark">${WINDOWS.map((y) => `<i><b style="width:${x.w[y.id].left}%"></b></i>`).join("")}</div></div>
+        <span class="xs" style="color:${{ use: "var(--ok)", ready: x === nextUp ? "var(--blue)" : "var(--mfg)", limited: "var(--warn)" }[status(x)]}">${{ use: "● in use", ready: x === nextUp ? "● next" : "ready", limited: fmt(x.w[limitedBy(x)].reset) }[status(x)]}</span></button>`).join("")}</div>
+      <div class="card detail"><div style="display:flex;gap:12px;align-items:center;margin-bottom:6px">${av(a)}<div><div style="font-size:16px;font-weight:500">${a.name} <span class="chip">${a.plan}</span></div><div class="xs mfg">${a.email}</div></div><span style="margin-left:auto">${pill(a)}</span></div>
+        <div class="xs mfg" style="margin:10px 0 6px">${a.where.length ? `Signed in on ${a.where.join(", ")}. New Claude threads there use this account.` : `Reached through ${a.hub}. The hub picks which account serves each request.`}</div>
+        ${WINDOWS.map((x) => `<div class="dw"><div>${x.label}<div class="big num" style="font-size:22px;font-weight:600">${a.w[x.id].left}% <span class="mfg" style="font-size:12px;font-weight:400">left</span></div></div>${bar(a.w[x.id])}<div class="xs mfg num" style="text-align:right">Resets ${a.w[x.id].reset == null ? "when used" : "in " + fmt(a.w[x.id].reset)}${a.w[x.id].pace != null ? `<br>Even pace: ${a.w[x.id].pace}% left` : ""}</div></div>`).join("")}
+        <div class="kpis" style="margin:16px 0 0">${WINDOWS.map((x) => `<div class="card kpi"><div class="xs mfg">${x.label} · all accounts</div><span class="num" style="font-size:18px;font-weight:600">${pooled(x.id)}%</span></div>`).join("")}</div>
+      </div></div>`;
+  } },
+];
+
+let expanded = {}, selected = null;
+let current = Math.max(0, "ABCDE".indexOf((location.hash.slice(1) || "C").toUpperCase()));
+function draw() {
+  document.getElementById("root").innerHTML = VARIANTS[current].render();
+  document.getElementById("label").textContent = `${"ABCDE"[current]} (${VARIANTS[current].name})`;
+  try { history.replaceState(null, "", "#" + "ABCDE"[current]); } catch {}
+}
+const go = (d) => { current = (current + d + VARIANTS.length) % VARIANTS.length; draw(); };
+document.getElementById("prev").onclick = () => go(-1);
+document.getElementById("next").onclick = () => go(1);
+document.addEventListener("keydown", (e) => { if (e.key === "ArrowLeft") go(-1); if (e.key === "ArrowRight") go(1); });
+document.addEventListener("click", (e) => {
+  const t = e.target.closest("[data-toggle],[data-sel]");
+  if (!t) return;
+  if (t.dataset.toggle) expanded[t.dataset.toggle] = !expanded[t.dataset.toggle];
+  if (t.dataset.sel) selected = t.dataset.sel;
+  draw();
+});
+draw();
+</script>
+</body>
+</html>
