@@ -12,7 +12,7 @@ import {
   remainingPercent,
   type ResetCreditChoice,
 } from "@t3tools/shared/usageLimits";
-import { T, Var, useGT, useMessages } from "gt-react";
+import { T, useGT, useMessages } from "gt-react";
 import type { Popover as PopoverPrimitive } from "@base-ui/react/popover";
 import { normalizeProviderAccentColor } from "@t3tools/client-runtime/state/provider-instance-display";
 import { AlertTriangleIcon, ExternalLinkIcon, TicketIcon } from "lucide-react";
@@ -39,12 +39,11 @@ import { OpenAI } from "../Icons";
 import { Alert, AlertTitle } from "../ui/alert";
 import { Badge } from "../ui/badge";
 import { Popover, PopoverCreateHandle, PopoverPopup, PopoverTrigger } from "../ui/popover";
-import { PaceIcon, ResetCreditDialog, barColor, usePaceMark, useResetCredit } from "./UsageLimits";
+import { ResetCreditDialog, barColor, usePaceMark, useResetCredit } from "./UsageLimits";
 import {
   collectExternalUsageLinks,
   collectLimitNotices,
   cursorUsageWindowDetails,
-  formatDuration,
   formatResetsIn,
   resetCreditChoices,
 } from "@t3tools/shared/usageLimitsCopy";
@@ -549,48 +548,6 @@ function AccountWindowRowTrigger({
   );
 }
 
-function PoolWindowSummary({
-  pool,
-  label,
-  description,
-  now,
-}: {
-  readonly pool: LimitPoolWindow;
-  readonly label: string;
-  readonly description?: string | undefined;
-  readonly now: number;
-}) {
-  const m = useMessages();
-  const nextRefill = pool.resets.find((reset) => reset.at > now && reset.restoresPercent > 0);
-  return (
-    <div className="flex flex-col gap-1 rounded-lg border border-border/60 p-3">
-      <span className="text-xs text-muted-foreground">{label}</span>
-      <span className="flex items-baseline gap-2">
-        <span className="text-2xl font-semibold text-foreground tabular-nums">
-          {pool.remainingPercent}%
-        </span>
-        <span className="inline-flex items-center gap-2 text-sm text-muted-foreground">
-          <span>
-            <T context="remaining usage percentage">left</T>
-          </span>
-          {pool.pace ? <PaceIcon pace={pool.pace} /> : null}
-        </span>
-      </span>
-      {nextRefill && pool.columns.length > 1 ? (
-        <span className="text-xs text-muted-foreground tabular-nums">
-          <T context="usage limit refill">
-            <span className="font-medium text-foreground">
-              ↻ +<Var>{nextRefill.restoresPercent}</Var>%
-            </span>{" "}
-            in <Var>{formatDuration(nextRefill.at - now, m)}</Var>
-          </T>
-        </span>
-      ) : null}
-      {description ? <p className="text-xs text-muted-foreground">{description}</p> : null}
-    </div>
-  );
-}
-
 function PoolSection({ pool, now }: { readonly pool: LimitPool; readonly now: number }) {
   const color = barColor(pool.driver);
   const label = providerClients.get(pool.driver)?.label ?? String(pool.driver);
@@ -635,17 +592,6 @@ function PoolSection({ pool, now }: { readonly pool: LimitPool; readonly now: nu
           </span>
         ) : null}
       </h2>
-      <div className="grid grid-cols-[repeat(auto-fill,minmax(12rem,1fr))] gap-3">
-        {windows.map((window) => (
-          <PoolWindowSummary
-            key={`${window.kind}:${window.id}`}
-            pool={window}
-            label={window.displayLabel}
-            description={window.description}
-            now={now}
-          />
-        ))}
-      </div>
       <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,20rem),1fr))] gap-3">
         {accounts.map((account) => (
           <AccountCard
@@ -657,6 +603,14 @@ function PoolSection({ pool, now }: { readonly pool: LimitPool; readonly now: nu
           />
         ))}
       </div>
+      {windows.map((window) =>
+        window.description ? (
+          <p key={`${window.kind}:${window.id}`} className="text-xs text-muted-foreground">
+            <span className="font-medium text-foreground">{window.displayLabel}</span>:{" "}
+            {window.description}
+          </p>
+        ) : null,
+      )}
     </section>
   );
 }
