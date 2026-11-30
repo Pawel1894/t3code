@@ -12382,8 +12382,6 @@
   "07fdf12ac5b965fa": "Stellt wieder her",
   "0bd938825ffcf992": "+{percent} % des Kontingents",
   "09c0e00d7fb55402": "Reset-Guthaben wird verwendet…",
-  "4df3ff1be768a7ab": "{name}: {remaining} % übrig",
-  "7aaaff1c6484f25c": "Segment",
   "8bcab2ef61de6518": "0-$-Limit",
   "a16b48709357a5a7": "Nutzung verwalten",
   "a00e74aaa421c524": "übrig",
@@ -13281,5 +13279,9 @@
   "38785e57e9d383b9": "Projekt hinzufügen und verschieben",
   "47d674b1232b75b5": "{count, plural, =1 {Pull Requests gesucht} other {{count}-mal nach Pull Requests gesucht}}",
   "bd9130b2a7ca2500": "{count, plural, =1 {Versucht, nach Pull Requests zu suchen} other {{count}-mal versucht, nach Pull Requests zu suchen}}",
-  "f0dd2a6ab5be5bf0": "{status, select, inProgress {Pull Requests werden gesucht} completed {Pull Requests gesucht} failed {Suche nach Pull Requests fehlgeschlagen} declined {Suche nach Pull Requests abgelehnt} stopped {Suche nach Pull Requests beendet} other {Pull Requests werden gesucht}}"
+  "f0dd2a6ab5be5bf0": "{status, select, inProgress {Pull Requests werden gesucht} completed {Pull Requests gesucht} failed {Suche nach Pull Requests fehlgeschlagen} declined {Suche nach Pull Requests abgelehnt} stopped {Suche nach Pull Requests beendet} other {Pull Requests werden gesucht}}",
+  "030f184c2ec7fb74": "{window}-Limit erreicht · wieder verfügbar {backIn}",
+  "9b1e97b97c458d1d": "{window}-Limit erreicht",
+  "92c7a94bf41cb8de": "{count, plural, one {# Konto} other {# Konten}} · {limited} am Limit",
+  "fc4cfca8849f4a80": "{count, plural, one {# Konto} other {# Konten}}"
 }

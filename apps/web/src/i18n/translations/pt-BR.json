@@ -12380,8 +12380,6 @@
   "07fdf12ac5b965fa": "Restaura",
   "0bd938825ffcf992": "+{percent}% do total",
   "09c0e00d7fb55402": "Usando crédito de redefinição…",
-  "4df3ff1be768a7ab": "{name}: {remaining}% restante",
-  "7aaaff1c6484f25c": "Segmento",
   "8bcab2ef61de6518": "Limite de $0",
   "a16b48709357a5a7": "Gerenciar uso",
   "a00e74aaa421c524": "restante",
@@ -13281,5 +13279,9 @@
   "38785e57e9d383b9": "Adicionar projeto e mover",
   "47d674b1232b75b5": "{count, plural, =1 {Pull requests buscados} other {Pull requests buscados {count} vezes}}",
   "bd9130b2a7ca2500": "{count, plural, =1 {Tentou buscar pull requests} other {Tentou buscar pull requests {count} vezes}}",
-  "f0dd2a6ab5be5bf0": "{status, select, inProgress {Buscando pull requests} completed {Pull requests buscados} failed {Falha ao buscar pull requests} declined {Busca de pull requests recusada} stopped {Busca de pull requests interrompida} other {Buscando pull requests}}"
+  "f0dd2a6ab5be5bf0": "{status, select, inProgress {Buscando pull requests} completed {Pull requests buscados} failed {Falha ao buscar pull requests} declined {Busca de pull requests recusada} stopped {Busca de pull requests interrompida} other {Buscando pull requests}}",
+  "030f184c2ec7fb74": "Limite de {window} atingido · volta {backIn}",
+  "9b1e97b97c458d1d": "Limite de {window} atingido",
+  "92c7a94bf41cb8de": "{count, plural, one {# conta} other {# contas}} · {limited} no limite",
+  "fc4cfca8849f4a80": "{count, plural, one {# conta} other {# contas}}"
 }

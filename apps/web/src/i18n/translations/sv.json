@@ -12388,8 +12388,6 @@
   "07fdf12ac5b965fa": "Återställer",
   "0bd938825ffcf992": "+{percent} % av poolen",
   "09c0e00d7fb55402": "Använder återställningskredit…",
-  "4df3ff1be768a7ab": "{name}: {remaining} % kvar",
-  "7aaaff1c6484f25c": "Segment",
   "8bcab2ef61de6518": "Tak på 0 $",
   "a16b48709357a5a7": "Hantera användning",
   "a00e74aaa421c524": "kvar",
@@ -13288,5 +13286,9 @@
   "38785e57e9d383b9": "Lägg till projekt och flytta",
   "47d674b1232b75b5": "{count, plural, =1 {Sökte efter pull requests} other {Sökte efter pull requests {count} gånger}}",
   "bd9130b2a7ca2500": "{count, plural, =1 {Försökte söka efter pull requests} other {Försökte söka efter pull requests {count} gånger}}",
-  "f0dd2a6ab5be5bf0": "{status, select, inProgress {Söker efter pull requests} completed {Sökte efter pull requests} failed {Det gick inte att söka efter pull requests} declined {Sökning efter pull requests nekades} stopped {Sökning efter pull requests stoppades} other {Söker efter pull requests}}"
+  "f0dd2a6ab5be5bf0": "{status, select, inProgress {Söker efter pull requests} completed {Sökte efter pull requests} failed {Det gick inte att söka efter pull requests} declined {Sökning efter pull requests nekades} stopped {Sökning efter pull requests stoppades} other {Söker efter pull requests}}",
+  "030f184c2ec7fb74": "Gränsen för {window} nådd · tillbaka {backIn}",
+  "9b1e97b97c458d1d": "Gränsen för {window} nådd",
+  "92c7a94bf41cb8de": "{count, plural, one {# konto} other {# konton}} · {limited} vid gränsen",
+  "fc4cfca8849f4a80": "{count, plural, one {# konto} other {# konton}}"
 }

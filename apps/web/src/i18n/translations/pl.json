@@ -12352,8 +12352,6 @@
   "07fdf12ac5b965fa": "Przywraca",
   "0bd938825ffcf992": "+{percent}% puli",
   "09c0e00d7fb55402": "Wykorzystywanie kredytu resetu…",
-  "4df3ff1be768a7ab": "{name}: zostało {remaining}%",
-  "7aaaff1c6484f25c": "Segment",
   "8bcab2ef61de6518": "Limit $0",
   "a16b48709357a5a7": "Zarządzaj użyciem",
   "a00e74aaa421c524": "zostało",
@@ -13289,5 +13287,9 @@
   "38785e57e9d383b9": "Dodaj projekt i przenieś",
   "47d674b1232b75b5": "{count, plural, =1 {Wyszukano pull requesty} other {Wyszukano pull requesty {count} razy}}",
   "bd9130b2a7ca2500": "{count, plural, =1 {Podjęto próbę wyszukania pull requestów} few {Podjęto {count} próby wyszukania pull requestów} other {Podjęto {count} prób wyszukania pull requestów}}",
-  "f0dd2a6ab5be5bf0": "{status, select, inProgress {Wyszukiwanie pull requestów} completed {Wyszukano pull requesty} failed {Nie udało się wyszukać pull requestów} declined {Odrzucono wyszukiwanie pull requestów} stopped {Przerwano wyszukiwanie pull requestów} other {Wyszukiwanie pull requestów}}"
+  "f0dd2a6ab5be5bf0": "{status, select, inProgress {Wyszukiwanie pull requestów} completed {Wyszukano pull requesty} failed {Nie udało się wyszukać pull requestów} declined {Odrzucono wyszukiwanie pull requestów} stopped {Przerwano wyszukiwanie pull requestów} other {Wyszukiwanie pull requestów}}",
+  "030f184c2ec7fb74": "Osiągnięto limit {window} · wróci {backIn}",
+  "9b1e97b97c458d1d": "Osiągnięto limit {window}",
+  "92c7a94bf41cb8de": "{count, plural, one {# konto} few {# konta} many {# kont} other {# konta}} · {limited} na limicie",
+  "fc4cfca8849f4a80": "{count, plural, one {# konto} few {# konta} many {# kont} other {# konta}}"
 }

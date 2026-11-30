@@ -12380,8 +12380,6 @@
   "07fdf12ac5b965fa": "Restaure",
   "0bd938825ffcf992": "+{percent} % du quota",
   "09c0e00d7fb55402": "Utilisation du crédit de réinitialisation…",
-  "4df3ff1be768a7ab": "{name} : {remaining} % restant",
-  "7aaaff1c6484f25c": "Segment",
   "8bcab2ef61de6518": "Plafond de 0 $",
   "a16b48709357a5a7": "Gérer l’utilisation",
   "a00e74aaa421c524": "restant",
@@ -13281,5 +13279,9 @@
   "38785e57e9d383b9": "Ajouter le projet et déplacer",
   "47d674b1232b75b5": "{count, plural, =1 {Pull requests recherchées} other {Recherche de pull requests effectuée {count} fois}}",
   "bd9130b2a7ca2500": "{count, plural, =1 {Tentative de recherche de pull requests} other {{count} tentatives de recherche de pull requests}}",
-  "f0dd2a6ab5be5bf0": "{status, select, inProgress {Recherche de pull requests} completed {Pull requests recherchées} failed {Échec de la recherche de pull requests} declined {Recherche de pull requests refusée} stopped {Recherche de pull requests arrêtée} other {Recherche de pull requests}}"
+  "f0dd2a6ab5be5bf0": "{status, select, inProgress {Recherche de pull requests} completed {Pull requests recherchées} failed {Échec de la recherche de pull requests} declined {Recherche de pull requests refusée} stopped {Recherche de pull requests arrêtée} other {Recherche de pull requests}}",
+  "030f184c2ec7fb74": "Limite {window} atteinte · de retour {backIn}",
+  "9b1e97b97c458d1d": "Limite {window} atteinte",
+  "92c7a94bf41cb8de": "{count, plural, one {# compte} other {# comptes}} · {limited} à la limite",
+  "fc4cfca8849f4a80": "{count, plural, one {# compte} other {# comptes}}"
 }

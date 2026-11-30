@@ -103,3 +103,60 @@ describe("UsageLimitsPooled next refill", () => {
     await expect.element(screen.getByText(/^↻ \+\d+%$/)).not.toBeInTheDocument();
   });
 });
+
+describe("UsageLimitsPooled account cards", () => {
+  it("lists each account and moves ones at a limit to the end with when they come back", async () => {
+    function account(name: string, usedPercent: number, weeklyUsedPercent = 0): ServerProvider {
+      return {
+        ...managedChatGpt(name, name),
+        usageLimits: {
+          checkedAt,
+          windows: [
+            {
+              id: "primary",
+              label: "Session",
+              kind: "session",
+              usedPercent,
+              resetsAt: "2026-10-25T16:48:00.000Z",
+            },
+            {
+              id: "secondary",
+              label: "Weekly",
+              kind: "weekly",
+              usedPercent: weeklyUsedPercent,
+              resetsAt: "2026-10-27T16:00:00.000Z",
+            },
+          ],
+        },
+      };
+    }
+    const presentations = new Map([
+      [
+        EnvironmentId.make("desk"),
+        {
+          entry: { target: { label: "Desk" } },
+          serverConfig: {
+            providers: [
+              account("Blocked", 100, 100),
+              account("Spent", 100),
+              account("Light", 10),
+              account("Heavy", 70),
+            ],
+          },
+        },
+      ],
+    ]);
+    await using screen = await render(
+      <UsageLimitsPooled presentations={presentations} now={Date.parse(checkedAt)} />,
+    );
+
+    await expect.element(screen.getByText("4 accounts · 2 at a limit")).toBeVisible();
+    await expect.element(screen.getByText("Session limit reached · back in 48m")).toBeVisible();
+    await expect.element(screen.getByText("Weekly limit reached · back in 2d 0h")).toBeVisible();
+    const names = screen
+      .getByText(/^(Blocked|Spent|Light|Heavy)$/)
+      .elements()
+      .map((element) => element.textContent);
+    expect(names).toEqual(["Light", "Heavy", "Spent", "Blocked"]);
+  });
+});
